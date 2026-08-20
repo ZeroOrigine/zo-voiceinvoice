@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 import ZoBeacon from './zo-beacon';
+import ZoAuthFragmentBridge from '@/components/ZoAuthFragmentBridge'
 
 const bodyFont = Inter({
   subsets: ['latin'],
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
       <body className="font-sans antialiased bg-white text-gray-900">
+        <ZoAuthFragmentBridge />
         <ZoBeacon />{children}</body>
     </html>
   )

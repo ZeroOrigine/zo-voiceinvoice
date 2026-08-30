@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 
 export default function SignupPage() {
+  const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
@@ -25,7 +27,7 @@ export default function SignupPage() {
     }
 
     const supabase = createClient()
-    const { error: authError } = await supabase.auth.signUp({
+    const { data: signUpData, error: authError } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -41,6 +43,14 @@ export default function SignupPage() {
           : 'We couldn\'t create your account right now. Please try again.'
       )
       setLoading(false)
+      return
+    }
+
+    // #4509: auth auto-confirms fleet-wide, so a NEW signup returns a live
+    // session - the honest next step is the dashboard, not a mailbox.
+    if (signUpData?.session) {
+      router.push('/dashboard')
+      router.refresh()
       return
     }
 
@@ -64,11 +74,11 @@ export default function SignupPage() {
         <div className="w-full max-w-md text-center">
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
             <svg className="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Check your email!</h1>
-          <p className="mt-3 text-gray-600">We sent a confirmation link to <strong>{email}</strong>. Click it to activate your account and start creating invoices.</p>
+          <h1 className="text-2xl font-bold text-gray-900">You can sign in now</h1>
+          <p className="mt-3 text-gray-600">If <strong>{email}</strong> can be used for a VoiceInvoice account, it is ready: sign in with the password you just chose. If it already had an account, sign in with its existing password or reset it.</p>
           <Link href="/login" className="mt-6 inline-block text-sm font-medium text-brand-600 hover:text-brand-700">Back to sign in</Link>
         </div>
       </div>

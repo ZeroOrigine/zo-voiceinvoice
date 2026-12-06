@@ -437,6 +437,7 @@ export default function LandingPage() {
               <Link href="/about" className="hover:text-gray-700">Born autonomously at ZeroOrigine</Link>
             </div>
             <p className="text-xs text-gray-400">© {new Date().getFullYear()} VoiceInvoice. All rights reserved.</p>
+            <p className="mt-2 text-xs text-gray-500"><Link href="/privacy" className="underline">Privacy</Link> · <Link href="/terms" className="underline">Terms of Service</Link></p>
           </div>
         </div>
       </footer>
